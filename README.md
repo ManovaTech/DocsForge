@@ -7,7 +7,7 @@
 An open-source **MCP server** that finds a library's official documentation
 from its name alone, verifies it, harvests it, and serves it to AI agents and
 coding assistants — Claude Code, Cursor, Codex and any other MCP client.
-
+[![Listed on Best MCP](https://bestmcp.it/badge/listed.svg)](https://bestmcp.it/?utm_source=badge&utm_medium=site&utm_campaign=badge)
 **Website:** [docsforge.vercel.app](https://docsforge.vercel.app/) ·
 [Tools](https://docsforge.vercel.app/tools) ·
 [Connect your client](https://docsforge.vercel.app/connect) ·
