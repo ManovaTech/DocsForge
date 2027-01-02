@@ -19,6 +19,8 @@ docs_md/
 tests/
 scripts/
 benchmarks/
+# the mascot kit: the site serves its own copies of the drawings it uses
+docsforge-fox-kit/
 System Files/
 docsforge/server/static/
 Containerfile

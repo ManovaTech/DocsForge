@@ -17,6 +17,11 @@ copied from Logo/ at the repository root to site/logo.svg and
 site/favicon.ico, which every DocsForge page asks for by those two paths,
 and the social-sharing card, Logo/docsforge-og.png, copied to site/og.png.
 
+The fox mascot comes from docsforge-fox-kit/: a page marks where it stands
+with `<!--MASCOT:class:mood-->`, which becomes a still drawing
+(site/fox-<mood>.svg), and a page with a fox on it also gets the kit's fox.js
+inlined, which site.js uses to bring the drawing to life.
+
 Beside the pages it writes the files search engines and AI agents read, as
 plain files the server hands out unchanged: robots.txt, sitemap.xml (each
 page's <lastmod> moves only when that page's built HTML changed),
@@ -140,8 +145,15 @@ BRAND = {"logo.svg": ROOT / "Logo" / "docsforge-logo.svg",
          "apple-touch-icon.png": ROOT / "Logo" / "docsforge-icon-180.png",
          "icon-192.png": ROOT / "Logo" / "docsforge-icon-192.png",
          "icon-512.png": ROOT / "Logo" / "docsforge-icon-512.png",
-         "favicon-192.png": ROOT / "Logo" / "docsforge-favicon-192.png",
-         "mascot.webp": ROOT / "Logo" / "docsforge-mascot.webp"}
+         "favicon-192.png": ROOT / "Logo" / "docsforge-favicon-192.png"}
+#: The fox mascot, as its owner drew it: one drawing per mood, and fox.js, the
+#: same fox live. `sticker` is the kit's variant for dark grounds: a white edge
+#: round the black outline, which near-black would swallow.
+KIT = ROOT / "docsforge-fox-kit"
+FOX_JS = KIT / "fox.js"
+#: The moods a page shows before its script runs, or without one.
+FOX_MOODS = ("idle", "searching", "love")
+BRAND.update({f"fox-{mood}.svg": KIT / "svg" / "sticker" / f"{mood}.svg" for mood in FOX_MOODS})
 #: Pages served but never indexed: the not-found page.
 UNLISTED = ("404",)
 #: The social card is 1200 x 630, the size every platform crops to.
@@ -156,10 +168,10 @@ HOME_ICONS = ('<link rel="icon" type="image/png" sizes="192x192" href="/favicon-
               '  <link rel="manifest" href="/site.webmanifest">\n'
               '  <meta name="application-name" content="DocsForge">\n'
               '  <meta name="apple-mobile-web-app-title" content="DocsForge">')
-#: The fox, full body, as the site shows it: a lavender sticker edge so its
-#: black outline reads on the near-black ground. 564 x 480.
-MASCOT = ('<img class="{cls}" src="/mascot.webp" alt="{alt}" width="564" height="480"'
-          '{extra}>')
+#: The fox where a page put it. site.js swaps the drawing for the live fox in
+#: the same box, so the drawing is lazy: with script on it is never fetched.
+MASCOT = ('<span class="fox {cls}" data-mood="{mood}"><img src="/fox-{mood}.svg" alt="{alt}" '
+          'width="1450" height="1265" loading="lazy" decoding="async"></span>')
 
 #: What Google Search shows as the site's name. Without a confident signal it
 #: falls back to the parent domain, and every *.vercel.app site reads
@@ -211,6 +223,11 @@ FOOT_LABELS = {"GitHub": f"{DEVELOPER['name'].split()[0]}'s GitHub"}
 DEV_NAV = "\n        ".join(external(FOOT_LABELS.get(label, label), href, ME)
                            for label, href in DEVELOPER["links"])
 
+#: The site's entry in the Best MCP directory: their badge, in their markup.
+BEST_MCP = ('<a href="https://bestmcp.it/?utm_source=badge&utm_medium=site&utm_campaign=badge" '
+            'rel="nofollow"><img src="https://bestmcp.it/badge/site/listed.svg?theme=flat" '
+            'alt="Listed on Best MCP" width="240" height="64"></a>')
+
 FOOT = f'''<footer class="foot">
   <div class="wrap">
     <div class="l"><b>{LOGO.format(w=23, h=18)}DocsForge</b><span>MIT License</span><a href="/#developer">Built by {DEVELOPER["name"]}</a><span class="note">Bugs, bad extractions, ideas — open an issue.</span></div>
@@ -225,6 +242,7 @@ FOOT = f'''<footer class="foot">
         {DEV_NAV}
       </nav>
     </div>
+    <div class="listed">{BEST_MCP}</div>
   </div>
 </footer>'''
 
@@ -488,13 +506,16 @@ def build(page: str, css: str, js: str, picker: str, updated: str | None = None)
     html = html.replace("<!--DEVELOPER-->", developer() if page == "index" else "")
     html = html.replace("<!--FAQ-->", faq() if page == "index" else "")
     html = html.replace("<!--CONTRIBUTORS-->", contributors() if page == "contributors" else "")
-    # The fox: `<!--MASCOT:class-->` for a decorative one, `<!--MASCOT:class:alt-->`
-    # for the one a page should name.
-    html = re.sub(r"<!--MASCOT:([a-z-]+)(?::([^>]*?))?-->",
-                  lambda m: MASCOT.format(cls=m.group(1), alt=htmllib.escape(m.group(2) or ""),
-                                          extra=' decoding="async"' + (
-                                              "" if m.group(2) else ' loading="lazy"')),
-                  html)
+    # The fox: `<!--MASCOT:class:mood-->` for a decorative one,
+    # `<!--MASCOT:class:mood:alt-->` for the one a page should name.
+    html, foxes = re.subn(r"<!--MASCOT:([a-z-]+):([a-z]+)(?::([^>]*?))?-->",
+                          lambda m: MASCOT.format(cls=m.group(1), mood=m.group(2),
+                                                  alt=htmllib.escape(m.group(3) or "")),
+                          html)
+    assert "<!--MASCOT" not in html, (page, "a fox marker that names no mood")
+    assert set(re.findall(r'data-mood="([a-z]+)"', html)) <= set(FOX_MOODS), (page, "fox mood")
+    if foxes:
+        js = f"{FOX_JS.read_text(encoding='utf-8').rstrip()}\n{js}"
     for name, draw in DIAGRAMS.items():
         html = html.replace(f"<!--SVG:{name}-->", draw())
     assert "<!--SVG:" not in html, (page, "an unknown diagram marker")

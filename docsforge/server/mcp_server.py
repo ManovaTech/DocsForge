@@ -216,7 +216,9 @@ FILES = {"/logo.svg": ("logo.svg", "image/svg+xml"),
          "/icon-192.png": ("icon-192.png", "image/png"),
          "/icon-512.png": ("icon-512.png", "image/png"),
          "/favicon-192.png": ("favicon-192.png", "image/png"),
-         "/mascot.webp": ("mascot.webp", "image/webp"),
+         "/fox-idle.svg": ("fox-idle.svg", "image/svg+xml"),
+         "/fox-searching.svg": ("fox-searching.svg", "image/svg+xml"),
+         "/fox-love.svg": ("fox-love.svg", "image/svg+xml"),
          "/site.webmanifest": ("site.webmanifest", "application/manifest+json"),
          "/llms.txt": ("llms.txt", "text/plain; charset=utf-8"),
          "/robots.txt": ("robots.txt", "text/plain; charset=utf-8"),
@@ -566,7 +568,7 @@ class BearerGate:
 
 
 class CompressSite:
-    """gzip the site — its pages are 40-140 KB of inline HTML, CSS and SVG —
+    """gzip the site — its pages are 60-190 KB of inline HTML, CSS and SVG —
     and leave `/mcp` exactly as the SDK sends it, event stream included."""
 
     def __init__(self, app, protect: str = "/mcp"):

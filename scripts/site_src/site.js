@@ -5,6 +5,56 @@
   root.classList.add("js");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  // ── the fox ──
+  // Each drawing in the page is swapped for the kit's live fox, in the same
+  // box. Its mood says what the page is doing, never more than that. With
+  // reduced motion it still takes each mood, as a still pose.
+  var foxes = [];
+  var bringToLife = function (el, mood) {
+    var img = el.querySelector("img"), name = img ? img.alt : "";
+    if (name) { el.setAttribute("role", "img"); el.setAttribute("aria-label", name); }
+    else el.setAttribute("aria-hidden", "true");
+    var fox = window.Fox.mount(el, { mood: mood, theme: "sticker", follow: true });
+    fox.el = el;
+    foxes.push(fox);
+    return fox;
+  };
+  var perch = null;
+  if (window.Fox) {
+    document.querySelectorAll(".fox").forEach(function (el) {
+      var fox = bringToLife(el, el.getAttribute("data-mood"));
+      if (el.classList.contains("perch")) perch = fox;
+      if (el.classList.contains("close-fox")) {
+        // Glad of the company while someone is at the closing card.
+        var card = el.closest(".close");
+        [["pointerenter", "wag"], ["focusin", "wag"], ["pointerleave", "idle"], ["focusout", "idle"]]
+          .forEach(function (on) { card.addEventListener(on[0], function () { fox.set(on[1]); }); });
+      }
+    });
+    // It looks at the pointer: once per frame however often the pointer moves.
+    var aim = null;
+    if (foxes.length && !reduce.matches) window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      if (!aim) requestAnimationFrame(function () {
+        foxes.forEach(function (fox) {
+          var r = fox.el.getBoundingClientRect();
+          fox.look((aim.x - r.left - r.width * 0.66) / (window.innerWidth / 2),
+                   (aim.y - r.top - r.height * 0.55) / (window.innerHeight / 2));
+        });
+        aim = null;
+      });
+      aim = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+  }
+  // The hero's fox acts out the recorded run it stands on, on the drawing's
+  // own clock (the delays in diagrams.py): the registries answer, the pages
+  // land from 2.0 s, the bar is full at 4.0 s.
+  var actOut = function () {
+    [["searching", 0], ["forging", 2000], ["done", 4000], ["idle", 7000]].forEach(function (m) {
+      setTimeout(function () { perch.set(m[0]); }, m[1]);
+    });
+  };
+
   // ── reveals: once, when a block enters the viewport ──
   var targets = document.querySelectorAll(".rv, .rv-list");
   if (reduce.matches || !("IntersectionObserver" in window)) {
@@ -12,7 +62,10 @@
   } else {
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        seen.unobserve(e.target);
+        if (perch && e.target.contains(perch.el)) actOut();
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
     targets.forEach(function (el) { seen.observe(el); });
@@ -119,6 +172,17 @@
     var out = document.getElementById("try-out");
     var REGISTRY = { pypi: "PyPI", npm: "npm", crates: "crates.io" };
     var busy = false;
+    // The fox waits on the answer with you, and its mood is how it ended.
+    var helper = null, settle = null;
+    var mood = function (name) {
+      if (!window.Fox) return;
+      if (!helper) {
+        helper = bringToLife(el("span", "fox try-fox"), name);
+        out.classList.add("has-fox");
+      } else helper.set(name);
+      clearTimeout(settle);
+      if (name === "done" && !reduce.matches) settle = setTimeout(function () { helper.set("idle"); }, 4000);
+    };
 
     var el = function (tag, cls, text) {
       var e = document.createElement(tag);
@@ -136,6 +200,8 @@
       box.appendChild(bar);
       box.appendChild(body);
       out.appendChild(box);
+      mood("searching");
+      if (helper) out.appendChild(helper.el);
       return { kind: kind, body: body };
     };
     var line = function (view, cls, text) {
@@ -147,6 +213,7 @@
       view.kind.textContent = (d.ambiguous ? "ambiguous · " + rivals + " projects · " : "")
         + (d.remembered ? "from memory · " : "live · ")
         + d.seconds.toFixed(d.seconds < 1 ? 2 : 1) + " s";
+      mood(d.best ? "done" : "confused");
       if (!d.candidates.length) {
         line(view, "next", d.note || "Nothing found for " + name + ".");
         return;
@@ -226,11 +293,13 @@
           clearInterval(clock);
           if (res.ok) { show(name, res.d, view); return; }
           view.kind.textContent = "not answered";
+          mood("sad");
           line(view, "next", res.d.message || "The lookup failed.");
         })
         .catch(function () {
           clearInterval(clock);
           view.kind.textContent = "not answered";
+          mood("sad");
           line(view, "next", "No answer from the server. Try again in a moment.");
         })
         .then(function () { clearTimeout(stop); busy = false; go.disabled = false; });

@@ -18,6 +18,8 @@ measurements/
 docs_md/
 tests/
 scripts/
+# the mascot kit: the site serves its own copies of the drawings it uses
+docsforge-fox-kit/
 Project Development/
 *.md.bak
 shot-*.png
