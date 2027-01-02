@@ -8,9 +8,11 @@ docs_md/
 *.md.bak
 
 # the mascot kit's renders, 21 MB that nothing here reads: every install from
-# git would download them. fox.js, svg/ and head/ are in the repository.
+# git would download them. And its orange fox, which DocsForge does not use.
 docsforge-fox-kit/animated/
 docsforge-fox-kit/png/
+docsforge-fox-kit/svg/orange/
+docsforge-fox-kit/head/head-orange.*
 
 # local UI screenshots (tests/shoot_ui.py)
 shot-*.png
