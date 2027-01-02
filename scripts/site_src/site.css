@@ -248,7 +248,14 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 
 /* ── footer ───────────────────────────────────────────── */
 .foot { margin-top: 96px; border-top: 1px solid var(--line); background: var(--soft); }
-.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 28px; font-size: 13px; color: var(--text-2); }
+.foot .wrap { display: grid; align-items: center; gap: 12px 40px; padding-block: 28px; font-size: 13px; color: var(--text-2); }
+/* The directory badge: beside the two rows of links, or under them. */
+.foot .listed a, .foot .listed img { display: block; width: 240px; height: 64px; }
+.foot .listed { margin-top: 8px; }
+@media (min-width: 900px) {
+  .foot .wrap { grid-template-columns: minmax(0, 1fr) auto; }
+  .foot .listed { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+}
 .foot .l { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .foot .l b { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
 .foot .l b img { display: block; width: auto; height: 18px; }
@@ -391,18 +398,30 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .notfound .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
 /* ── the fox ──────────────────────────────────────────── */
+/* Its box is the kit's canvas, 1450 x 1265, which leaves room above the ears
+   for the mark a mood carries: standing, the fox fills five sixths of --h.
+   Set --h, never width or height. `--inset` is the canvas left of the tail,
+   taken back where the fox stands on a left edge. */
+.fox { --inset: calc(var(--h) * -0.13); display: block; height: var(--h); width: calc(var(--h) * 1450 / 1265); pointer-events: none; }
+.fox > * { display: block; width: 100%; height: 100%; }
 /* Perched on the hero's recorded run: paws on the card's top edge. */
 .hero .hero-figure { margin-top: 84px; }
-.perch { position: absolute; bottom: calc(100% - 7px); right: 24px; width: auto; height: 96px; pointer-events: none; }
+.perch { --h: 116px; position: absolute; bottom: calc(100% - 7px); right: 20px; }
 @media (min-width: 1024px) { .hero .hero-figure { margin-top: 56px; } }
-@media (max-width: 640px) { .hero .hero-figure { margin-top: 72px; } .perch { height: 80px; right: 16px; } }
+@media (max-width: 640px) { .hero .hero-figure { margin-top: 72px; } .perch { --h: 97px; right: 12px; } }
+/* Perched the same way on the resolver's answer. The form and the names end
+   well short of it on a wide screen; on a narrow one the answer makes room. */
+.tryout { position: relative; }
+.try-fox { --h: 97px; position: absolute; bottom: calc(100% - 6px); right: 20px; }
+@media (max-width: 899px) { .tryout.has-fox { margin-top: 84px; } .try-fox { right: 12px; } }
 /* Presenting the two ways in, at the bottom of the home page. */
 .close-side { display: grid; justify-items: start; gap: 18px; }
 @media (min-width: 900px) { .close-side { justify-items: center; } }
-.close-fox { width: auto; height: 132px; }
+.close-fox { --h: 160px; margin-left: var(--inset); }
+@media (min-width: 900px) { .close-fox { margin-left: 0; } }
 /* Lost, on the 404. */
 .notfound { display: grid; }
-.lost-fox { width: auto; height: 170px; margin-bottom: 18px; justify-self: start; }
+.lost-fox { --h: 206px; margin: -24px 0 18px var(--inset); justify-self: start; }
 
 /* ── contributors ─────────────────────────────────────── */
 a.inline { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
@@ -433,7 +452,7 @@ a.inline:hover { text-decoration-color: var(--accent); }
 .join-us .way h3 { font-size: 16px; margin: 0 0 6px; }
 .join-us .way p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
 .join-us .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.join-fox { width: auto; height: 180px; justify-self: center; }
-@media (max-width: 899px) { .join-fox { order: -1; justify-self: start; height: 140px; } }
+.join-fox { --h: 218px; justify-self: center; }
+@media (max-width: 899px) { .join-fox { --h: 170px; order: -1; justify-self: start; margin-left: var(--inset); } }
 /* If an avatar cannot load, its alt text stays for screen readers but does not spill out. */
 .maintainer .avatar, .person img { overflow: hidden; color: transparent; font-size: 0; }

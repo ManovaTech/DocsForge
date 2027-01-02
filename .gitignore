@@ -7,6 +7,11 @@
 docs_md/
 *.md.bak
 
+# the mascot kit's renders, 21 MB that nothing here reads: every install from
+# git would download them. fox.js, svg/ and head/ are in the repository.
+docsforge-fox-kit/animated/
+docsforge-fox-kit/png/
+
 # local UI screenshots (tests/shoot_ui.py)
 shot-*.png
 

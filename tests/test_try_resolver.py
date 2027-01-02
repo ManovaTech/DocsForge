@@ -11,6 +11,7 @@ per caller, it caps how many run at once, and it can be switched off.
 """
 
 import json
+import os
 
 import pytest
 from starlette.testclient import TestClient
@@ -159,7 +160,13 @@ def test_the_home_page_offers_the_box_and_says_nothing_is_stored(client):
     assert 'href="/#try"' in html
     # the script calls the endpoint, and puts its answers in the page as text
     assert 'fetch("/find-docs?name=" + encodeURIComponent(name)' in html
-    assert "innerHTML" not in html
+    # The mascot kit's fox.js draws itself with innerHTML, from its own
+    # constants and nothing a lookup returned. Nothing else on the page may.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "docsforge-fox-kit", "fox.js"), encoding="utf-8") as f:
+        fox = f.read().rstrip()
+    assert html.count(fox) == 1
+    assert "innerHTML" not in html.replace(fox, "")
 
 
 def test_robots_keeps_engines_off_the_resolver(client):

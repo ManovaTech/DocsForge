@@ -72,6 +72,10 @@ def test_site_pages_are_public_and_self_contained(gated, path, marker):
     assert "/api/" not in r.text and "app.js" not in r.text and "/static/" not in r.text
 
 
+#: The Best MCP directory's badge, in the markup the directory gives out.
+BEST_MCP = ('<a href="https://bestmcp.it/?utm_source=badge&utm_medium=site&utm_campaign=badge" '
+            'rel="nofollow"><img src="https://bestmcp.it/badge/site/listed.svg?theme=flat" '
+            'alt="Listed on Best MCP" width="240" height="64"></a>')
 DEVELOPER_LINKS = ("https://portfolio-raj-25.netlify.app/",
                    "https://www.linkedin.com/in/raj-patel5/",
                    "https://github.com/R204570")
@@ -91,7 +95,8 @@ def test_site_pages_link_only_to_each_other_github_and_the_developer(gated):
         for h in hrefs:
             assert (h.startswith(("/", "https://github.com/ManovaTech/DocsForge",
                                   "https://fonts.g", SITE_URL + "/"))
-                    or h in DEVELOPER_LINKS or h in profiles), (path, h)
+                    or h in DEVELOPER_LINKS or h in profiles
+                    or f'<a href="{h}"' in BEST_MCP), (path, h)
         # every internal page link resolves
         for h in hrefs:
             if h.startswith("/"):
@@ -106,7 +111,6 @@ def test_site_pages_link_only_to_each_other_github_and_the_developer(gated):
     ("/icon-192.png", "image/png", "docsforge-icon-192.png"),
     ("/icon-512.png", "image/png", "docsforge-icon-512.png"),
     ("/favicon-192.png", "image/png", "docsforge-favicon-192.png"),
-    ("/mascot.webp", "image/webp", "docsforge-mascot.webp"),
 ])
 def test_the_logo_and_favicon_are_public_and_are_the_ones_in_logo(gated, path, kind, drawn):
     r = gated.get(path)
@@ -324,16 +328,40 @@ def test_every_page_offers_google_a_large_square_favicon(gated):
     assert {(48, 48), (256, 256)} <= sizes
 
 
-def test_the_fox_is_on_the_home_page_and_the_404_and_sized_so_nothing_shifts(gated):
-    home = gated.get("/").text
-    foxes = re.findall(r'<img class="([a-z-]+)" src="/mascot.webp" alt="([^"]*)" width="564" '
-                       r'height="480"', home)
-    assert [c for c, _ in foxes] == ["perch", "close-fox"]
-    assert foxes[0][1] == "The DocsForge fox"          # the first one is named
+def test_every_page_carries_the_best_mcp_badge_once_in_its_footer(gated):
     lost = gated.get("/no-such-page", headers={"Accept": "text/html"}).text
-    assert 'class="lost-fox" src="/mascot.webp"' in lost
-    for path in ("/tools", "/connect"):
-        assert "/mascot.webp" not in gated.get(path).text, path
+    for text in [gated.get(p).text for p in PUBLIC] + [lost]:
+        assert text.count("bestmcp.it/?") == 1
+        assert BEST_MCP in text[text.index("<footer"):]
+
+
+def _foxes(text):
+    return re.findall(r'<span class="fox ([a-z-]+)" data-mood="([a-z]+)"><img src="/fox-([a-z]+)\.svg" '
+                      r'alt="([^"]*)" width="1450" height="1265"', text)
+
+
+def test_the_fox_stands_where_design_md_says_as_a_drawing_that_needs_no_script(gated):
+    lost = gated.get("/no-such-page", headers={"Accept": "text/html"}).text
+    assert _foxes(gated.get("/").text) == [("perch", "idle", "idle", "The DocsForge fox"),
+                                           ("close-fox", "idle", "idle", "")]
+    assert _foxes(gated.get("/contributors").text) == [("join-fox", "love", "love", "")]
+    assert _foxes(lost) == [("lost-fox", "searching", "searching",
+                             "The DocsForge fox, looking for the page")]
+    # The live fox is inlined where there is one to bring to life, and only there.
+    for text in (gated.get("/").text, gated.get("/contributors").text, lost):
+        assert text.count("root.Fox = api") == 1
+    for path in ("/tools", "/setup", "/connect"):
+        text = gated.get(path).text
+        assert 'class="fox ' not in text and "root.Fox" not in text, path
+
+
+@pytest.mark.parametrize("mood", ["idle", "searching", "love"])
+def test_each_fox_drawing_is_served_and_is_the_kits_own(gated, mood):
+    r = gated.get(f"/fox-{mood}.svg")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("image/svg+xml")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "docsforge-fox-kit", "svg", "sticker", f"{mood}.svg"), "rb") as f:
+        assert r.content == f.read()
 
 
 def test_the_contributors_page_lists_the_maintainer_and_everyone_else(gated):

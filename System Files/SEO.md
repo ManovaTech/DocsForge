@@ -27,11 +27,12 @@ a crawler gets.
 | `/og.png` | the 1200 × 630 social-sharing card | `Logo/docsforge-og.png` |
 | `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, `/site.webmanifest` | home-screen icons and the manifest naming them | `Logo/docsforge-icon-*.png`, `manifest()` |
 | `/logo.svg`, `/favicon.ico` | the fox | `Logo/` |
+| `/fox-idle.svg`, `/fox-searching.svg`, `/fox-love.svg` | the mascot where a page shows it, before its script runs or without one | `docsforge-fox-kit/svg/sticker/` |
 | any other address | the site's 404 page — a real `404`, `noindex` (meta tag and `X-Robots-Tag`), links back to the main pages | `scripts/site_src/404.html` |
 | `/<key>.txt` | the IndexNow key file, only when `DOCSFORGE_INDEXNOW_KEY` is set | `indexnow_key_file()` in `mcp_server.py` |
 
-The site's responses are gzip-compressed (the home page goes from 137 KB to
-21 KB); `/mcp` is left exactly as the SDK sends it. A page asked for with a
+The site's responses are gzip-compressed (the home page goes from 189 KB to
+38 KB); `/mcp` is left exactly as the SDK sends it. A page asked for with a
 trailing slash (`/setup/`) is a permanent `308` to the page itself, so a
 search engine keeps one address; the router's own redirect would be a
 temporary `307`. Every page also sends `X-Content-Type-Options: nosniff`,
