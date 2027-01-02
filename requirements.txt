@@ -26,7 +26,7 @@ fastapi>=0.110
 uvicorn>=0.27
 python-dotenv>=1.0
 markdown-it-py>=3.0
-linkify-it-py>=2.0   # auto-links bare URLs in rendered output
+linkify-it-py>=2.0,<3   # auto-links bare URLs in rendered output; 3.0 dropped the pretest() markdown-it-py calls
 nh3==0.3.6               # PINNED: sanitiser; a silent change is a security change
 
 # ── model providers (providers/) ─────────────────────────

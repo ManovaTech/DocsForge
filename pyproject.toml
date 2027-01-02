@@ -68,7 +68,7 @@ web = [
     "uvicorn>=0.27",
     "python-dotenv>=1.0",
     "markdown-it-py>=3.0",
-    "linkify-it-py>=2.0",          # auto-links bare URLs in rendered output
+    "linkify-it-py>=2.0,<3",       # auto-links bare URLs; 3.0 dropped the pretest() markdown-it-py calls
     "nh3>=0.2,<0.4",               # sanitises scraped HTML before it renders
 ]
 postgres = ["psycopg[binary]>=3.1"]          # kept so `.[postgres]` keeps working; now in core
